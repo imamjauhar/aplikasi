@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kalori Tracker Harian</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f3;min-height:100vh;padding:1.5rem 1rem}
+.app{max-width:600px;margin:0 auto}
+.hero{background:#1D9E75;border-radius:16px;padding:1.25rem 1.5rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between}
+.hero-title{font-size:18px;font-weight:600;color:#fff}
+.hero-sub{font-size:13px;color:#9FE1CB;margin-top:3px}
+.hero-icon{width:52px;height:52px;background:#0F6E56;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.hero-icon svg{width:26px;height:26px;fill:#5DCAA5}
+.tab-row{display:flex;gap:6px;margin-bottom:1.25rem}
+.tab{flex:1;padding:10px;font-size:13px;font-weight:500;border-radius:10px;border:1px solid #e0ded8;background:#fff;color:#888780;cursor:pointer;font-family:inherit;transition:all .15s}
+.tab.active{background:#1D9E75;color:#fff;border-color:#1D9E75}
+.page{display:none}.page.active{display:block}
+.fl{font-size:12px;font-weight:600;color:#888780;margin-bottom:5px;letter-spacing:.04em;text-transform:uppercase}
+.card{background:#fff;border:1px solid #e0ded8;border-radius:14px;padding:1.25rem;margin-bottom:1rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+select,input[type=number],input[type=text],input[type=date]{width:100%;padding:8px 10px;border:1px solid #d3d1c7;border-radius:8px;font-size:14px;font-family:inherit;background:#fff;color:#2c2c2a;outline:none}
+select:focus,input:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.15)}
+.metric{border-radius:12px;padding:14px 12px;text-align:center}
+.metric.green{background:#E1F5EE}.metric.green .metric-lbl{color:#0F6E56}.metric.green .metric-num{color:#085041}.metric.green .metric-u{color:#0F6E56}
+.metric.amber{background:#FAEEDA}.metric.amber .metric-lbl{color:#854F0B}.metric.amber .metric-num{color:#633806}.metric.amber .metric-u{color:#854F0B}
+.metric.blue{background:#E6F1FB}.metric.blue .metric-lbl{color:#185FA5}.metric.blue .metric-num{color:#0C447C}.metric.blue .metric-u{color:#185FA5}
+.metric-lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}
+.metric-num{font-size:22px;font-weight:600}
+.metric-u{font-size:11px;margin-top:2px}
+.badge{display:inline-flex;align-items:center;font-size:12px;font-weight:600;padding:5px 11px;border-radius:99px}
+.badge-green{background:#E1F5EE;color:#085041}
+.badge-amber{background:#FAEEDA;color:#633806}
+.badge-red{background:#FCEBEB;color:#791F1F}
+.badge-blue{background:#E6F1FB;color:#0C447C}
+.seg-bar{height:16px;border-radius:99px;overflow:hidden;display:flex;background:#f1efe8;margin:10px 0}
+.seg-c{background:#1D9E75;transition:width .4s}
+.seg-r{background:#9FE1CB;transition:width .4s}
+.food-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f1efe8}
+.food-row:last-child{border-bottom:none}
+.food-name{flex:1;font-size:14px;color:#2c2c2a;font-weight:500}
+.food-kal{font-size:13px;color:#0F6E56;font-weight:600;background:#E1F5EE;padding:3px 9px;border-radius:99px}
+.del{background:none;border:none;cursor:pointer;color:#888780;font-size:18px;line-height:1;padding:0 4px}
+.del:hover{color:#E24B4A}
+.add-strip{display:flex;gap:8px;align-items:flex-end}
+.add-strip input:first-child{flex:1}
+.btn-add{height:36px;background:#1D9E75;color:#fff;border:none;border-radius:8px;padding:0 16px;font-size:14px;cursor:pointer;font-family:inherit;font-weight:600;white-space:nowrap}
+.btn-add:hover{background:#0F6E56}
+.btn-save{font-size:12px;color:#085041;background:#E1F5EE;border:none;border-radius:99px;padding:5px 12px;cursor:pointer;font-family:inherit;font-weight:600}
+.btn-save:hover{background:#9FE1CB}
+.btn-clear{font-size:12px;color:#888780;background:none;border:none;cursor:pointer}
+.hint-pill{font-size:12px;color:#888780;background:#f1efe8;border-radius:99px;padding:6px 12px;display:inline-block;margin-top:8px}
+.info-box{background:#E1F5EE;border-radius:12px;padding:12px 14px;font-size:13px;color:#085041;line-height:1.6;margin-top:4px}
+.info-box p+p{margin-top:6px}
+.empty-state{text-align:center;padding:2rem 0;color:#888780;font-size:14px}
+.hist-item{border-radius:12px;border:1px solid #e0ded8;padding:14px;margin-bottom:10px;background:#fff}
+.hist-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.hist-date{font-size:13px;font-weight:600;color:#2c2c2a}
+.hist-foods{font-size:12px;color:#888780;margin-top:3px}
+.hist-bar{height:8px;border-radius:99px;overflow:hidden;background:#f1efe8;margin-top:8px}
+.hist-fill{height:100%;border-radius:99px}
+.hist-meta{display:flex;justify-content:space-between;font-size:11px;color:#888780;margin-top:5px}
+.trend-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:99px}
+.trend-up{background:#FCEBEB;color:#791F1F}
+.trend-down{background:#E1F5EE;color:#085041}
+.trend-flat{background:#FAEEDA;color:#633806}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem}
+.sum-card{background:#f5f5f3;border-radius:12px;padding:12px;text-align:center}
+.sum-lbl{font-size:11px;color:#888780;margin-bottom:4px}
+.sum-val{font-size:18px;font-weight:600;color:#2c2c2a}
+.sum-sub{font-size:11px;color:#888780;margin-top:2px}
+.chart-legend{display:flex;gap:16px;font-size:12px;color:#888780;margin-bottom:6px;flex-wrap:wrap}
+/* Food Library */
+.lib-dropdown{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid #d3d1c7;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,0.1);z-index:100;max-height:220px;overflow-y:auto;margin-top:3px}
+.lib-item{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;border-bottom:1px solid #f1efe8;transition:background .1s}
+.lib-item:last-child{border-bottom:none}
+.lib-item:hover{background:#f5f5f3}
+.lib-item-name{flex:1;font-size:13px;color:#2c2c2a;font-weight:500}
+.lib-item-cal{font-size:12px;color:#0F6E56;font-weight:600;background:#E1F5EE;padding:2px 8px;border-radius:99px}
+.lib-item-del{background:none;border:none;cursor:pointer;color:#ccc;font-size:15px;padding:0 2px;line-height:1}
+.lib-item-del:hover{color:#E24B4A}
+.lib-wrap{position:relative}
+.no-lib{padding:10px 12px;font-size:12px;color:#888780;text-align:center}
+/* History detail modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:200;align-items:flex-end;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:#fff;border-radius:20px 20px 0 0;padding:1.5rem;width:100%;max-width:600px;max-height:85vh;overflow-y:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.modal-title{font-size:15px;font-weight:600;color:#2c2c2a}
+.modal-close{background:#f1efe8;border:none;border-radius:50%;width:30px;height:30px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#888780}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div>
+      <div class="hero-title">Kalori Tracker Harian</div>
+      <div class="hero-sub" id="hero-date">Memuat tanggal...</div>
+    </div>
+    <div class="hero-icon">
+      <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/></svg>
+    </div>
+  </div>
+
+  <div class="tab-row">
+    <button class="tab active" onclick="gotoTab('profil',this)">Profil & BMR</button>
+    <button class="tab" onclick="gotoTab('tracker',this)">Tracker</button>
+    <button class="tab" onclick="gotoTab('history',this)">History</button>
+  </div>
+
+  <!-- PROFIL -->
+  <div id="page-profil" class="page active">
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;color:#2c2c2a;margin-bottom:14px">Data diri kamu</div>
+      <div class="row2" style="margin-bottom:14px">
+        <div><div class="fl">Jenis kelamin</div><select id="gender" onchange="calc()"><option value="male">Laki-laki</option><option value="female">Perempuan</option></select></div>
+        <div><div class="fl">Usia (tahun)</div><input type="number" id="age" value="25" min="10" max="100" oninput="calc()"/></div>
+      </div>
+      <div class="row2" style="margin-bottom:14px">
+        <div><div class="fl">Berat (kg)</div><input type="number" id="weight" value="65" min="30" max="300" step="0.1" oninput="calc()"/></div>
+        <div><div class="fl">Tinggi (cm)</div><input type="number" id="height" value="165" min="100" max="250" oninput="calc()"/></div>
+      </div>
+      <div><div class="fl">Level aktivitas</div>
+        <select id="activity" onchange="calc()">
+          <option value="1.2">Tidak aktif — jarang olahraga</option>
+          <option value="1.375">Ringan — 1–3x seminggu</option>
+          <option value="1.55" selected>Sedang — 3–5x seminggu</option>
+          <option value="1.725">Aktif — 6–7x seminggu</option>
+          <option value="1.9">Sangat aktif — kerja fisik berat</option>
+        </select>
+      </div>
+    </div>
+    <div class="row3" style="margin-bottom:1rem">
+      <div class="metric blue"><div class="metric-lbl">BMR</div><div class="metric-num" id="r-bmr">—</div><div class="metric-u">kkal/hari</div></div>
+      <div class="metric green"><div class="metric-lbl">TDEE</div><div class="metric-num" id="r-tdee">—</div><div class="metric-u">kkal/hari</div></div>
+      <div class="metric amber"><div class="metric-lbl">Cut (–500)</div><div class="metric-num" id="r-cut">—</div><div class="metric-u">kkal/hari</div></div>
+    </div>
+    <div class="info-box">
+      <p><strong>BMR</strong> — kalori minimal untuk bertahan hidup saat istirahat total. Jangan makan di bawah ini.</p>
+      <p><strong>TDEE</strong> — kebutuhan kalori harianmu setelah faktor aktivitas. Ini patokan utama.</p>
+      <p><strong>Cut</strong> — TDEE dikurangi 500 kkal untuk turun berat ±0.5 kg/minggu.</p>
+    </div>
+  </div>
+
+  <!-- TRACKER -->
+  <div id="page-tracker" class="page">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px">
+        <div><div style="font-size:14px;font-weight:600;color:#2c2c2a;margin-bottom:4px">Progress hari ini</div><span id="status-badge" class="badge badge-blue">Belum ada asupan</span></div>
+        <div style="text-align:right"><div style="font-size:24px;font-weight:600;color:#2c2c2a" id="big-num">0</div><div style="font-size:12px;color:#888780">dari <span id="tdee-disp">—</span> kkal</div></div>
+      </div>
+      <div class="seg-bar"><div class="seg-c" id="seg-c" style="width:0%"></div><div class="seg-r" id="seg-r" style="width:0%"></div></div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#888780;margin-bottom:14px">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#1D9E75;display:inline-block"></span>Dikonsumsi</span>
+        <span id="pct-txt">0%</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:8px;height:8px;border-radius:2px;background:#9FE1CB;display:inline-block"></span>Sisa ke TDEE</span>
+      </div>
+      <div class="row3">
+        <div style="text-align:center;padding:10px 8px;background:#f5f5f3;border-radius:10px"><div style="font-size:11px;color:#888780;margin-bottom:4px">vs BMR</div><div style="font-size:16px;font-weight:600;color:#2c2c2a" id="vs-bmr">—</div></div>
+        <div style="text-align:center;padding:10px 8px;background:#E1F5EE;border-radius:10px"><div style="font-size:11px;color:#0F6E56;margin-bottom:4px">sisa ke TDEE</div><div style="font-size:16px;font-weight:600;color:#085041" id="sisa-tdee">—</div></div>
+        <div style="text-align:center;padding:10px 8px;background:#f5f5f3;border-radius:10px"><div style="font-size:11px;color:#888780;margin-bottom:4px">entri makanan</div><div style="font-size:16px;font-weight:600;color:#2c2c2a" id="count-food">0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;color:#2c2c2a;margin-bottom:12px">Tambah makanan</div>
+      <div class="add-strip">
+        <div style="flex:1;position:relative" class="lib-wrap"><div class="fl">Nama makanan</div><input type="text" id="fn" placeholder="Contoh: nasi goreng" autocomplete="off" oninput="onFnInput()" onfocus="onFnInput()"/><div class="lib-dropdown" id="lib-dropdown" style="display:none"></div></div>
+        <div><div class="fl">Kalori (kkal)</div><input type="number" id="fc" placeholder="300" min="0" step="1" style="width:100px"/></div>
+        <div style="display:flex;align-items:flex-end"><button class="btn-add" onclick="addFood()">+ Tambah</button></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <span class="hint-pill">Belum tahu kalorinya? Tanya Claude dulu!</span>
+        <button class="btn-save" onclick="saveToLib()" style="margin-left:auto">&#11088; Simpan ke Library</button>
+      </div>
+    </div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;color:#2c2c2a;margin-bottom:10px">Daftar makanan</div>
+      <div style="background:#f5f5f3;border-radius:12px;padding:12px;margin-bottom:12px">
+        <div class="fl" style="margin-bottom:6px">Simpan ke history untuk tanggal</div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <input type="date" id="save-date" style="flex:1;min-width:150px"/>
+          <button class="btn-save" onclick="saveToday()" style="white-space:nowrap;height:36px;padding:0 14px">Simpan ke History</button>
+          <button class="btn-clear" onclick="clearAll()">Hapus semua</button>
+        </div>
+        <div style="font-size:11px;color:#888780;margin-top:6px">Default hari ini — ubah untuk input data hari lain</div>
+      </div>
+      <div id="food-list"><div class="empty-state">Belum ada makanan yang dicatat.</div></div>
+    </div>
+    <div style="position:relative;width:100%;height:180px;margin-bottom:1rem"><canvas id="chart-today"></canvas></div>
+  </div>
+
+  <!-- HISTORY -->
+  <div id="page-history" class="page">
+    <div id="hist-summary-area"></div>
+    <div class="chart-legend" id="trend-legend" style="display:none">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:3px;background:#1D9E75;border-radius:2px;display:inline-block"></span>Kalori dikonsumsi</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:2px;background:#378ADD;border-radius:2px;display:inline-block;opacity:.7"></span>TDEE</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:12px;height:2px;background:#BA7517;border-radius:2px;display:inline-block;opacity:.7"></span>Rata-rata</span>
+    </div>
+    <div style="position:relative;width:100%;height:220px;margin-bottom:1rem"><canvas id="chart-trend"></canvas></div>
+    <div class="card">
+      <div style="font-size:14px;font-weight:600;color:#2c2c2a;margin-bottom:12px">Riwayat harian</div>
+      <div id="hist-list"><div class="empty-state">Belum ada history. Catat makanan &amp; simpan dulu di tab Tracker!</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal detail makanan history -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="modal-title" id="modal-title">Detail Makanan</div>
+      <button class="modal-close" onclick="closeModalDirect()">&#10005;</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+let bmr=0,tdee=0,foods=[],chartToday=null,chartTrend=null;
+let riwayat=[];
+let foodLib=[];
+try{const s=localStorage.getItem('kal_history');if(s)riwayat=JSON.parse(s);}catch(e){}
+try{const s=localStorage.getItem('kal_foodlib');if(s)foodLib=JSON.parse(s);}catch(e){}
+
+// ===== FOOD LIBRARY =====
+function saveLib(){try{localStorage.setItem('kal_foodlib',JSON.stringify(foodLib));}catch(e){}}
+
+function saveToLib(){
+  const n=document.getElementById('fn').value.trim();
+  const c=parseFloat(document.getElementById('fc').value);
+  if(!n||isNaN(c)||c<=0){alert('Isi nama dan kalori dulu sebelum simpan ke library!');return;}
+  const exists=foodLib.find(f=>f.name.toLowerCase()===n.toLowerCase());
+  if(exists){
+    if(!confirm('"'+n+'" sudah ada di library ('+exists.cal+' kkal). Update kalorinya?'))return;
+    exists.cal=c;saveLib();
+    showLibFeedback('Library diupdate!');return;
+  }
+  foodLib.unshift({name:n,cal:c,id:Date.now()});
+  saveLib();
+  showLibFeedback('Tersimpan ke library!');
+}
+
+function showLibFeedback(msg){
+  const btn=document.querySelector('[onclick="saveToLib()"]');
+  const orig=btn.textContent;btn.textContent=msg;btn.style.background='#9FE1CB';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='#E1F5EE';},1500);
+}
+
+function deleteFromLib(id,e){
+  e.stopPropagation();
+  foodLib=foodLib.filter(f=>f.id!==id);
+  saveLib();onFnInput();
+}
+
+function pickFromLib(name,cal){
+  document.getElementById('fn').value=name;
+  document.getElementById('fc').value=cal;
+  document.getElementById('lib-dropdown').style.display='none';
+  document.getElementById('fc').focus();
+}
+
+function onFnInput(){
+  const q=document.getElementById('fn').value.toLowerCase();
+  const dd=document.getElementById('lib-dropdown');
+  const matches=q?foodLib.filter(f=>f.name.toLowerCase().includes(q)):foodLib;
+  if(!matches.length){dd.style.display='none';return;}
+  dd.innerHTML=matches.map(f=>`<div class="lib-item" onclick="pickFromLib('${f.name.replace(/'/g,"\\'")}',${f.cal})"><span class="lib-item-name">${f.name}</span><span class="lib-item-cal">${f.cal} kkal</span><button class="lib-item-del" onclick="deleteFromLib(${f.id},event)">&#10005;</button></div>`).join('');
+  dd.style.display='block';
+}
+
+document.addEventListener('click',function(e){
+  if(!e.target.closest('.lib-wrap'))document.getElementById('lib-dropdown').style.display='none';
+});
+
+// ===== HISTORY DETAIL MODAL =====
+function openHistDetail(dateKey){
+  const h=riwayat.find(r=>r.date===dateKey);
+  if(!h)return;
+  document.getElementById('modal-title').textContent='Makanan — '+h.dateLabel;
+  const pctD=h.tdee?Math.round((h.total/h.tdee)*100):0;
+  document.getElementById('modal-body').innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #f1efe8">
+      <div><span style="font-size:24px;font-weight:600;color:#2c2c2a">${h.total.toLocaleString()}</span> <span style="font-size:13px;color:#888780">kkal total</span></div>
+      <div style="text-align:right;font-size:12px;color:#888780">${pctD}% TDEE<br>TDEE: ${(h.tdee||0).toLocaleString()} kkal</div>
+    </div>
+    ${h.foods.map((f,i)=>`<div class="food-row"><div style="width:8px;height:8px;border-radius:50%;background:${DOT_COLORS[i%5]};flex-shrink:0"></div><span class="food-name">${f.name}</span><span class="food-kal">${Math.round(f.cal)} kkal</span></div>`).join('')}
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #f1efe8;font-size:12px;color:#888780;text-align:center">${h.foods.length} item makanan dicatat</div>`;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal(e){if(e.target===document.getElementById('modal-overlay'))closeModalDirect();}
+function closeModalDirect(){document.getElementById('modal-overlay').classList.remove('open');}
+
+
+const DOT_COLORS=['#1D9E75','#378ADD','#BA7517','#D4537E','#534AB7'];
+
+function fmtDate(d){
+  const days=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const months=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+  return days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+}
+function todayKey(){return new Date().toISOString().slice(0,10);}
+document.getElementById('hero-date').textContent=fmtDate(new Date());
+
+function gotoTab(id,btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('page-'+id).classList.add('active');
+  if(id==='tracker'){updateUI();renderTodayChart();}
+  if(id==='history'){renderHistory();}
+}
+
+function calc(){
+  const g=document.getElementById('gender').value;
+  const a=+document.getElementById('age').value||25;
+  const w=+document.getElementById('weight').value||65;
+  const h=+document.getElementById('height').value||165;
+  const act=+document.getElementById('activity').value||1.55;
+  bmr=g==='male'?10*w+6.25*h-5*a+5:10*w+6.25*h-5*a-161;
+  tdee=bmr*act;
+  document.getElementById('r-bmr').textContent=Math.round(bmr);
+  document.getElementById('r-tdee').textContent=Math.round(tdee);
+  document.getElementById('r-cut').textContent=Math.round(tdee-500);
+  document.getElementById('tdee-disp').textContent=Math.round(tdee);
+  updateUI();
+}
+
+function total(){return foods.reduce((s,f)=>s+f.cal,0);}
+
+function updateUI(){
+  const t=total();
+  document.getElementById('big-num').textContent=Math.round(t);
+  document.getElementById('count-food').textContent=foods.length;
+  if(!tdee)return;
+  const pct=t/tdee;const pctD=Math.round(pct*100);
+  document.getElementById('pct-txt').textContent=pctD+'%';
+  document.getElementById('seg-c').style.width=Math.min(pct,1)*100+'%';
+  document.getElementById('seg-r').style.width=Math.max(0,(1-pct))*100+'%';
+  document.getElementById('sisa-tdee').textContent=Math.max(0,Math.round(tdee-t))+' kkal';
+  const d=Math.round(t-bmr);
+  document.getElementById('vs-bmr').textContent=(d>=0?'+':'')+d+' kkal';
+  const badge=document.getElementById('status-badge');
+  if(t===0){badge.className='badge badge-blue';badge.textContent='Belum ada asupan';}
+  else if(t<bmr*0.7){badge.className='badge badge-red';badge.textContent='Jauh di bawah BMR ('+pctD+'%)';}
+  else if(t<bmr){badge.className='badge badge-amber';badge.textContent='Mendekati BMR ('+pctD+'%)';}
+  else if(t<=tdee){badge.className='badge badge-green';badge.textContent='Sudah melebihi BMR — '+pctD+'% TDEE';}
+  else{badge.className='badge badge-red';badge.textContent='Melebihi TDEE! ('+pctD+'%)';}
+}
+
+function addFood(){
+  const n=document.getElementById('fn').value.trim();
+  const c=parseFloat(document.getElementById('fc').value);
+  if(!n||isNaN(c)||c<=0)return;
+  foods.push({name:n,cal:c,id:Date.now()});
+  document.getElementById('fn').value='';document.getElementById('fc').value='';
+  renderList();updateUI();renderTodayChart();
+  document.getElementById('fn').focus();
+}
+function removeFood(id){foods=foods.filter(f=>f.id!==id);renderList();updateUI();renderTodayChart();}
+function clearAll(){if(!foods.length)return;foods=[];renderList();updateUI();renderTodayChart();}
+
+function saveToday(){
+  if(!foods.length){alert('Tambahkan makanan dulu sebelum menyimpan!');return;}
+  const dateInput=document.getElementById('save-date');
+  const key=dateInput.value||todayKey();
+  const dateObj=new Date(key+'T12:00:00');
+  const entry={date:key,dateLabel:fmtDate(dateObj),foods:[...foods],total:Math.round(total()),tdee:Math.round(tdee),bmr:Math.round(bmr)};
+  riwayat=riwayat.filter(h=>h.date!==key);
+  riwayat.unshift(entry);
+  riwayat=riwayat.slice(0,30);
+  try{localStorage.setItem('kal_history',JSON.stringify(riwayat));}catch(e){}
+  const btn=document.querySelector('[onclick="saveToday()"]');
+  const orig=btn.textContent;btn.textContent='Tersimpan!';btn.style.background='#9FE1CB';
+  setTimeout(()=>{btn.textContent=orig;btn.style.background='#E1F5EE';},1500);
+}
+
+function renderList(){
+  const el=document.getElementById('food-list');
+  if(!foods.length){el.innerHTML='<div class="empty-state">Belum ada makanan yang dicatat.</div>';return;}
+  el.innerHTML=foods.map((f,i)=>`<div class="food-row"><div style="width:8px;height:8px;border-radius:50%;background:${DOT_COLORS[i%5]};flex-shrink:0"></div><span class="food-name">${f.name}</span><span class="food-kal">${Math.round(f.cal)} kkal</span><button class="del" onclick="removeFood(${f.id})">×</button></div>`).join('');
+}
+
+function renderTodayChart(){
+  const ctx=document.getElementById('chart-today').getContext('2d');
+  const t=total();
+  const data=[Math.round(t),Math.max(0,Math.round(tdee-t)),Math.round(bmr),Math.round(tdee)];
+  const colors=['#1D9E75','#9FE1CB','#378ADD','#B5D4F4'];
+  if(chartToday){chartToday.data.datasets[0].data=data;chartToday.update();return;}
+  chartToday=new Chart(ctx,{type:'bar',data:{labels:['Dikonsumsi','Sisa TDEE','BMR','TDEE'],datasets:[{data,backgroundColor:colors,borderRadius:8,borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false},ticks:{color:'#5F5E5A',font:{size:11}}},y:{grid:{color:'rgba(136,135,128,0.12)'},ticks:{color:'#5F5E5A',font:{size:11},callback:v=>v+' kkal'}}}}});
+}
+
+function renderHistory(){
+  const el=document.getElementById('hist-list');
+  const sa=document.getElementById('hist-summary-area');
+  if(!riwayat.length){
+    el.innerHTML='<div class="empty-state">Belum ada history. Catat makanan & simpan dulu di tab Tracker!</div>';
+    sa.innerHTML='';document.getElementById('trend-legend').style.display='none';
+    if(chartTrend){chartTrend.destroy();chartTrend=null;}return;
+  }
+  const avg=Math.round(riwayat.reduce((s,h)=>s+h.total,0)/riwayat.length);
+  const maxH=riwayat.reduce((a,b)=>a.total>b.total?a:b);
+  const minH=riwayat.reduce((a,b)=>a.total<b.total?a:b);
+  const sorted=[...riwayat].sort((a,b)=>a.date.localeCompare(b.date));
+  let trendChip='';
+  if(sorted.length>=2){
+    const half=Math.floor(sorted.length/2);
+    const avg1=sorted.slice(0,half).reduce((s,h)=>s+h.total,0)/half;
+    const avg2=sorted.slice(half).reduce((s,h)=>s+h.total,0)/(sorted.length-half);
+    const diff=avg2-avg1;
+    if(diff>50)trendChip='<span class="trend-chip trend-up">&#8593; Tren naik +'+Math.round(diff)+' kkal</span>';
+    else if(diff<-50)trendChip='<span class="trend-chip trend-down">&#8595; Tren turun '+Math.round(diff)+' kkal</span>';
+    else trendChip='<span class="trend-chip trend-flat">&#8212; Stabil</span>';
+  }
+  sa.innerHTML=`<div class="card" style="margin-bottom:1rem"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px"><div style="font-size:14px;font-weight:600;color:#2c2c2a">Ringkasan ${riwayat.length} hari</div>${trendChip}</div><div class="summary-grid"><div class="sum-card"><div class="sum-lbl">Rata-rata kalori</div><div class="sum-val">${avg.toLocaleString()}</div><div class="sum-sub">kkal/hari</div></div><div class="sum-card"><div class="sum-lbl">Hari tertinggi</div><div class="sum-val">${maxH.total.toLocaleString()}</div><div class="sum-sub">${maxH.dateLabel.split(',')[0]}</div></div><div class="sum-card"><div class="sum-lbl">Hari terendah</div><div class="sum-val">${minH.total.toLocaleString()}</div><div class="sum-sub">${minH.dateLabel.split(',')[0]}</div></div><div class="sum-card"><div class="sum-lbl">Total hari dicatat</div><div class="sum-val">${riwayat.length}</div><div class="sum-sub">hari</div></div></div></div>`;
+
+  document.getElementById('trend-legend').style.display='flex';
+  renderTrendChart(sorted);
+  el.innerHTML=riwayat.map(h=>{
+    const pct=h.tdee?Math.min(h.total/h.tdee,1):0;
+    const pctD=h.tdee?Math.round((h.total/h.tdee)*100):0;
+    const barColor=pct<0.6?'#378ADD':pct<1?'#1D9E75':'#E24B4A';
+    const names=h.foods.map(f=>f.name).join(', ');
+    return`<div class="hist-item" id="hitem-${h.date}"><div class="hist-head"><div style="flex:1"><div class="hist-date">${h.dateLabel}</div><div class="hist-foods">${names.length>50?names.slice(0,50)+'…':names}</div></div><div style="display:flex;align-items:flex-start;gap:10px"><div style="text-align:right"><div style="font-size:18px;font-weight:600;color:#2c2c2a">${h.total.toLocaleString()}</div><div style="font-size:11px;color:#888780">kkal — ${pctD}% TDEE</div></div><button onclick="deleteHistory('${h.date}')" title="Hapus riwayat ini" style="background:#FCEBEB;border:none;border-radius:8px;width:30px;height:30px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;color:#A32D2D;margin-top:2px">&#10005;</button></div></div><div class="hist-bar"><div class="hist-fill" style="width:${Math.round(pct*100)}%;background:${barColor}"></div></div><div class="hist-meta"><span>${h.foods.length} makanan</span><span>TDEE: ${(h.tdee||0).toLocaleString()} kkal</span></div><button onclick="openHistDetail('${h.date}')" style="width:100%;margin-top:10px;background:#f5f5f3;border:1px solid #e0ded8;border-radius:8px;padding:7px;font-size:12px;color:#5F5E5A;cursor:pointer;font-family:inherit;font-weight:500">&#128196; Lihat detail makanan</button></div>`;
+  }).join('');
+}
+
+function deleteHistory(dateKey){
+  if(!confirm('Hapus riwayat tanggal ini?'))return;
+  riwayat=riwayat.filter(h=>h.date!==dateKey);
+  try{localStorage.setItem('kal_history',JSON.stringify(riwayat));}catch(e){}
+  renderHistory();
+}
+
+function renderTrendChart(sorted){
+  const ctx=document.getElementById('chart-trend').getContext('2d');
+  if(!sorted.length){if(chartTrend){chartTrend.destroy();chartTrend=null;}return;}
+  const labels=sorted.map(h=>h.dateLabel.split(',')[0]+' '+h.date.slice(5));
+  const dataKal=sorted.map(h=>h.total);
+  const dataTdee=sorted.map(h=>h.tdee||0);
+  const avgVal=dataKal.reduce((s,v)=>s+v,0)/dataKal.length;
+  const avgLine=dataKal.map(()=>Math.round(avgVal));
+  if(chartTrend){chartTrend.destroy();chartTrend=null;}
+  chartTrend=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:'Kalori',data:dataKal,borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.1)',borderWidth:2.5,pointBackgroundColor:'#1D9E75',pointRadius:5,pointHoverRadius:7,fill:true,tension:0.35},{label:'TDEE',data:dataTdee,borderColor:'#378ADD',borderWidth:1.5,borderDash:[5,4],pointRadius:0,fill:false,tension:0.3},{label:'Rata-rata',data:avgLine,borderColor:'#BA7517',borderWidth:1.5,borderDash:[3,3],pointRadius:0,fill:false}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>ctx.dataset.label+': '+ctx.raw+' kkal'}}},scales:{x:{grid:{display:false},ticks:{color:'#5F5E5A',font:{size:10},maxRotation:30}},y:{grid:{color:'rgba(136,135,128,0.12)'},ticks:{color:'#5F5E5A',font:{size:10},callback:v=>v+' kkal'}}}}});
+}
+
+document.getElementById('fn').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('fc').focus();});
+document.getElementById('fc').addEventListener('keydown',e=>{if(e.key==='Enter')addFood();});
+calc();
+document.getElementById('save-date').value=todayKey();
+</script>
+</body>
+</html>

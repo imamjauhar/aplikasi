@@ -1,0 +1,393 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font-sans); }
+.app { padding: 1.5rem 0; max-width: 700px; }
+.header { margin-bottom: 1.5rem; }
+.header h1 { font-size: 22px; font-weight: 500; color: var(--color-text-primary); }
+.header p { font-size: 14px; color: var(--color-text-secondary); margin-top: 4px; }
+
+.card { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+.card-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+
+.platform-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.platform-btn { padding: 10px 8px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); cursor: pointer; font-size: 12px; color: var(--color-text-secondary); text-align: center; transition: all 0.15s; }
+.platform-btn.active { border-color: #378ADD; background: #E6F1FB; color: #185FA5; font-weight: 500; }
+.platform-btn .icon { font-size: 18px; display: block; margin-bottom: 4px; }
+
+.url-row { display: flex; gap: 8px; }
+.url-row input { flex: 1; padding: 9px 12px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 14px; }
+.url-row input:focus { outline: none; border-color: #378ADD; }
+.btn-primary { padding: 9px 18px; background: #185FA5; color: white; border: none; border-radius: var(--border-radius-md); font-size: 14px; font-weight: 500; cursor: pointer; white-space: nowrap; }
+.btn-primary:hover { background: #0C447C; }
+.btn-primary:disabled { background: var(--color-background-secondary); color: var(--color-text-tertiary); cursor: not-allowed; border: 0.5px solid var(--color-border-tertiary); }
+
+.upload-zone { border: 1.5px dashed var(--color-border-secondary); border-radius: var(--border-radius-md); padding: 2rem; text-align: center; cursor: pointer; transition: all 0.15s; background: var(--color-background-secondary); }
+.upload-zone:hover { border-color: #378ADD; background: #E6F1FB; }
+.upload-zone p { font-size: 14px; color: var(--color-text-secondary); margin-top: 8px; }
+.upload-icon { font-size: 28px; }
+
+.settings-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.setting-item label { font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 6px; }
+.setting-item select { width: 100%; padding: 8px 10px; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-secondary); color: var(--color-text-primary); font-size: 14px; }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 0.5px solid var(--color-border-tertiary); }
+.toggle-row:last-child { border-bottom: none; }
+.toggle-label { font-size: 14px; color: var(--color-text-primary); }
+.toggle-desc { font-size: 12px; color: var(--color-text-secondary); margin-top: 2px; }
+.toggle { position: relative; width: 40px; height: 22px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; inset: 0; background: var(--color-border-secondary); border-radius: 22px; cursor: pointer; transition: 0.2s; }
+.slider:before { content: ''; position: absolute; height: 16px; width: 16px; left: 3px; top: 3px; background: white; border-radius: 50%; transition: 0.2s; }
+input:checked + .slider { background: #185FA5; }
+input:checked + .slider:before { transform: translateX(18px); }
+
+.analyze-btn { width: 100%; padding: 13px; background: #185FA5; color: white; border: none; border-radius: var(--border-radius-md); font-size: 15px; font-weight: 500; cursor: pointer; margin-top: 4px; transition: all 0.15s; }
+.analyze-btn:hover { background: #0C447C; }
+
+.progress-wrap { margin-top: 1rem; }
+.progress-label { display: flex; justify-content: space-between; font-size: 13px; color: var(--color-text-secondary); margin-bottom: 6px; }
+.progress-bar { height: 6px; background: var(--color-background-secondary); border-radius: 6px; overflow: hidden; }
+.progress-fill { height: 100%; background: #378ADD; border-radius: 6px; transition: width 0.3s; }
+
+.clips-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 4px; }
+.clip-card { background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); overflow: hidden; }
+.clip-thumb { width: 100%; height: 90px; background: linear-gradient(135deg, #185FA5 0%, #378ADD 100%); display: flex; align-items: center; justify-content: center; color: white; font-size: 24px; position: relative; }
+.clip-badge { position: absolute; top: 6px; right: 6px; background: rgba(0,0,0,0.6); color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+.score-badge { position: absolute; top: 6px; left: 6px; background: #1D9E75; color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; font-weight: 500; }
+.clip-info { padding: 8px 10px; }
+.clip-title { font-size: 12px; font-weight: 500; color: var(--color-text-primary); margin-bottom: 4px; }
+.clip-meta { font-size: 11px; color: var(--color-text-secondary); }
+.clip-actions { display: flex; gap: 6px; margin-top: 8px; }
+.btn-sm { flex: 1; padding: 5px 0; border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); background: var(--color-background-primary); color: var(--color-text-primary); font-size: 11px; cursor: pointer; text-align: center; }
+.btn-sm.export { background: #185FA5; color: white; border-color: #185FA5; }
+.btn-sm:hover { background: var(--color-background-secondary); }
+.btn-sm.export:hover { background: #0C447C; }
+
+.tag { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 4px; margin-right: 4px; margin-top: 4px; }
+.tag-blue { background: #E6F1FB; color: #185FA5; }
+.tag-green { background: #EAF3DE; color: #3B6D11; }
+.tag-amber { background: #FAEEDA; color: #854F0B; }
+
+.step-indicator { display: flex; gap: 6px; margin-bottom: 1.5rem; }
+.step { flex: 1; height: 3px; border-radius: 3px; background: var(--color-border-tertiary); transition: 0.3s; }
+.step.active { background: #185FA5; }
+.step.done { background: #1D9E75; }
+
+.hidden { display: none; }
+</style>
+
+<div class="app">
+  <div class="header">
+    <h1>Auto Clip Tools</h1>
+    <p>Upload atau paste URL video — AI akan deteksi momen terbaik secara otomatis</p>
+  </div>
+
+  <div class="step-indicator">
+    <div class="step active" id="s1"></div>
+    <div class="step" id="s2"></div>
+    <div class="step" id="s3"></div>
+  </div>
+
+  <!-- Input Section -->
+  <div id="section-input">
+    <div class="card">
+      <div class="card-title">Pilih platform</div>
+      <div class="platform-grid">
+        <div class="platform-btn active" onclick="selectPlatform(this, 'youtube')"><span class="icon">▶</span>YouTube</div>
+        <div class="platform-btn" onclick="selectPlatform(this, 'tiktok')"><span class="icon">◈</span>TikTok</div>
+        <div class="platform-btn" onclick="selectPlatform(this, 'instagram')"><span class="icon">◉</span>Instagram</div>
+        <div class="platform-btn" onclick="selectPlatform(this, 'file')"><span class="icon">◫</span>File lokal</div>
+      </div>
+    </div>
+
+    <div class="card" id="url-card">
+      <div class="card-title">Paste URL video</div>
+      <div class="url-row">
+        <input type="text" id="video-url" placeholder="https://youtube.com/watch?v=..." />
+        <button class="btn-primary" onclick="loadFromUrl()">Muat</button>
+      </div>
+    </div>
+
+    <div class="card hidden" id="file-card">
+      <div class="card-title">Upload file video</div>
+      <div class="upload-zone" onclick="simulateUpload()">
+        <div class="upload-icon">⬆</div>
+        <p>Klik untuk pilih file, atau drag & drop di sini</p>
+        <p style="font-size:12px; margin-top:6px;">MP4, MOV, AVI — maks 2GB</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Pengaturan clip</div>
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label>Durasi per clip</label>
+          <select id="clip-duration">
+            <option>15 detik</option>
+            <option selected>30 detik</option>
+            <option>60 detik</option>
+            <option>90 detik</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Rasio output</label>
+          <select id="aspect-ratio">
+            <option value="916" selected>9:16 — Vertical (Reels/Shorts)</option>
+            <option value="11">1:1 — Square</option>
+            <option value="169">16:9 — Landscape</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Jumlah clip</label>
+          <select id="clip-count">
+            <option>3 clip terbaik</option>
+            <option selected>5 clip terbaik</option>
+            <option>10 clip terbaik</option>
+          </select>
+        </div>
+        <div class="setting-item">
+          <label>Bahasa subtitle</label>
+          <select id="subtitle-lang">
+            <option selected>Indonesia</option>
+            <option>English</option>
+            <option>Auto-detect</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Fitur AI</div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Auto deteksi momen seru</div>
+          <div class="toggle-desc">AI scan engagement, emosi, dan peak moment</div>
+        </div>
+        <label class="toggle"><input type="checkbox" checked id="t-ai"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Auto subtitle & caption</div>
+          <div class="toggle-desc">Transkripsi otomatis + styling caption siap upload</div>
+        </div>
+        <label class="toggle"><input type="checkbox" checked id="t-sub"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Crop vertikal 9:16</div>
+          <div class="toggle-desc">Smart crop — fokus ke speaker / objek utama</div>
+        </div>
+        <label class="toggle"><input type="checkbox" checked id="t-crop"><span class="slider"></span></label>
+      </div>
+      <div class="toggle-row">
+        <div>
+          <div class="toggle-label">Export siap upload</div>
+          <div class="toggle-desc">Output MP4 optimal per platform (bitrate, resolusi)</div>
+        </div>
+        <label class="toggle"><input type="checkbox" checked id="t-export"><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <button class="analyze-btn" onclick="startAnalyze()">Analisis & buat clip otomatis</button>
+  </div>
+
+  <!-- Progress Section -->
+  <div id="section-progress" class="hidden">
+    <div class="card">
+      <div class="card-title">Proses berjalan...</div>
+      <div class="progress-wrap">
+        <div class="progress-label"><span id="prog-label">Mengunduh video...</span><span id="prog-pct">0%</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+      </div>
+      <div style="margin-top: 1rem; font-size: 13px; color: var(--color-text-secondary);" id="prog-steps"></div>
+    </div>
+  </div>
+
+  <!-- Result Section -->
+  <div id="section-result" class="hidden">
+    <div class="card">
+      <div class="card-title">Clip siap — 5 momen terbaik terdeteksi</div>
+      <div class="clips-grid">
+        <div class="clip-card">
+          <div class="clip-thumb">
+            <span>▶</span>
+            <span class="score-badge">Skor 97</span>
+            <span class="clip-badge">0:32</span>
+          </div>
+          <div class="clip-info">
+            <div class="clip-title">Opening hook — paling engaging</div>
+            <div class="clip-meta">00:12 – 00:44</div>
+            <div>
+              <span class="tag tag-blue">9:16</span>
+              <span class="tag tag-green">Subtitle</span>
+            </div>
+            <div class="clip-actions">
+              <div class="btn-sm">Preview</div>
+              <div class="btn-sm export">Export</div>
+            </div>
+          </div>
+        </div>
+        <div class="clip-card">
+          <div class="clip-thumb" style="background: linear-gradient(135deg, #0F6E56 0%, #1D9E75 100%);">
+            <span>▶</span>
+            <span class="score-badge">Skor 91</span>
+            <span class="clip-badge">0:28</span>
+          </div>
+          <div class="clip-info">
+            <div class="clip-title">Puncak emosi / plot twist</div>
+            <div class="clip-meta">03:22 – 03:50</div>
+            <div>
+              <span class="tag tag-blue">9:16</span>
+              <span class="tag tag-green">Subtitle</span>
+            </div>
+            <div class="clip-actions">
+              <div class="btn-sm">Preview</div>
+              <div class="btn-sm export">Export</div>
+            </div>
+          </div>
+        </div>
+        <div class="clip-card">
+          <div class="clip-thumb" style="background: linear-gradient(135deg, #854F0B 0%, #EF9F27 100%);">
+            <span>▶</span>
+            <span class="score-badge">Skor 88</span>
+            <span class="clip-badge">0:30</span>
+          </div>
+          <div class="clip-info">
+            <div class="clip-title">Quote viral / kutipan kuat</div>
+            <div class="clip-meta">07:10 – 07:40</div>
+            <div>
+              <span class="tag tag-blue">9:16</span>
+              <span class="tag tag-amber">Highlight</span>
+            </div>
+            <div class="clip-actions">
+              <div class="btn-sm">Preview</div>
+              <div class="btn-sm export">Export</div>
+            </div>
+          </div>
+        </div>
+        <div class="clip-card">
+          <div class="clip-thumb" style="background: linear-gradient(135deg, #533AB7 0%, #7F77DD 100%);">
+            <span>▶</span>
+            <span class="score-badge">Skor 85</span>
+            <span class="clip-badge">0:29</span>
+          </div>
+          <div class="clip-info">
+            <div class="clip-title">Ending kuat / call to action</div>
+            <div class="clip-meta">12:45 – 13:14</div>
+            <div>
+              <span class="tag tag-blue">9:16</span>
+              <span class="tag tag-green">Subtitle</span>
+            </div>
+            <div class="clip-actions">
+              <div class="btn-sm">Preview</div>
+              <div class="btn-sm export">Export</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; margin-top:4px;">
+      <button class="analyze-btn" style="flex:1; background: var(--color-background-secondary); color: var(--color-text-primary); border: 0.5px solid var(--color-border-tertiary);" onclick="resetApp()">Buat clip baru</button>
+      <button class="analyze-btn" style="flex:1;" onclick="exportAll()">Export semua clip</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentPlatform = 'youtube';
+
+function selectPlatform(el, platform) {
+  document.querySelectorAll('.platform-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  currentPlatform = platform;
+  if (platform === 'file') {
+    document.getElementById('url-card').classList.add('hidden');
+    document.getElementById('file-card').classList.remove('hidden');
+  } else {
+    document.getElementById('url-card').classList.remove('hidden');
+    document.getElementById('file-card').classList.add('hidden');
+    const placeholders = {
+      youtube: 'https://youtube.com/watch?v=...',
+      tiktok: 'https://tiktok.com/@user/video/...',
+      instagram: 'https://instagram.com/reel/...'
+    };
+    document.getElementById('video-url').placeholder = placeholders[platform];
+  }
+}
+
+function loadFromUrl() {
+  const url = document.getElementById('video-url').value.trim();
+  if (!url) {
+    document.getElementById('video-url').focus();
+    return;
+  }
+  startAnalyze();
+}
+
+function simulateUpload() {
+  startAnalyze();
+}
+
+function startAnalyze() {
+  document.getElementById('section-input').classList.add('hidden');
+  document.getElementById('section-progress').classList.remove('hidden');
+  document.getElementById('s1').classList.remove('active');
+  document.getElementById('s1').classList.add('done');
+  document.getElementById('s2').classList.add('active');
+
+  const steps = [
+    { label: 'Mengunduh / memuat video...', pct: 15 },
+    { label: 'AI menganalisis konten dan engagement...', pct: 35 },
+    { label: 'Mendeteksi momen terbaik...', pct: 55 },
+    { label: 'Cropping vertikal 9:16 otomatis...', pct: 70 },
+    { label: 'Membuat subtitle & caption...', pct: 85 },
+    { label: 'Mengekspor file siap upload...', pct: 97 },
+  ];
+
+  let i = 0;
+  const logs = [];
+  const fill = document.getElementById('prog-fill');
+  const pct = document.getElementById('prog-pct');
+  const lbl = document.getElementById('prog-label');
+  const stepsEl = document.getElementById('prog-steps');
+
+  function nextStep() {
+    if (i >= steps.length) {
+      setTimeout(showResult, 600);
+      return;
+    }
+    const s = steps[i];
+    fill.style.width = s.pct + '%';
+    pct.textContent = s.pct + '%';
+    lbl.textContent = s.label;
+    logs.push('✓ ' + s.label);
+    stepsEl.innerHTML = logs.map((l, idx) => `<div style="margin-bottom:3px; color: ${idx === logs.length-1 ? 'var(--color-text-primary)' : 'var(--color-text-secondary)'}">${l}</div>`).join('');
+    i++;
+    setTimeout(nextStep, 900);
+  }
+  nextStep();
+}
+
+function showResult() {
+  document.getElementById('section-progress').classList.add('hidden');
+  document.getElementById('section-result').classList.remove('hidden');
+  document.getElementById('s2').classList.remove('active');
+  document.getElementById('s2').classList.add('done');
+  document.getElementById('s3').classList.add('active');
+}
+
+function resetApp() {
+  document.getElementById('section-result').classList.add('hidden');
+  document.getElementById('section-input').classList.remove('hidden');
+  document.getElementById('video-url').value = '';
+  document.getElementById('s1').classList.add('active');
+  document.getElementById('s1').classList.remove('done');
+  document.getElementById('s2').classList.remove('done');
+  document.getElementById('s3').classList.remove('active');
+}
+
+function exportAll() {
+  sendPrompt('Aku mau tahu lebih lanjut cara auto clip dengan AI yang sebenarnya bisa diintegrasikan ke tools nyata, apa saja opsi yang tersedia?');
+}
+</script>
